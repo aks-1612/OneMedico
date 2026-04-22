@@ -1,36 +1,546 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: OneMedico API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
-    description: Health operations
+  - name: auth
+  - name: hospitals
+  - name: patients
+  - name: medicines
+  - name: records
+  - name: appointments
+  - name: emergency
+  - name: dashboard
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
           content:
             application/json:
+              schema: { $ref: "#/components/schemas/HealthStatus" }
+
+  /hospitals:
+    get:
+      operationId: listHospitals
+      tags: [hospitals]
+      summary: List hospitals (optionally filter to those linked to a username)
+      parameters:
+        - in: query
+          name: username
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
               schema:
-                $ref: "#/components/schemas/HealthStatus"
+                type: array
+                items: { $ref: "#/components/schemas/Hospital" }
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RegisterBody" }
+      responses:
+        "200":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthResponse" }
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoginBody" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthResponse" }
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OkResponse" }
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthResponse" }
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      parameters:
+        - in: query
+          name: hospitalId
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DashboardSummary" }
+
+  /patients:
+    get:
+      operationId: listPatients
+      tags: [patients]
+      parameters:
+        - in: query
+          name: hospitalId
+          required: true
+          schema: { type: string }
+        - in: query
+          name: q
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Patient" }
+    post:
+      operationId: createPatient
+      tags: [patients]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreatePatientBody" }
+      responses:
+        "200":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Patient" }
+
+  /medicines:
+    get:
+      operationId: listMedicines
+      tags: [medicines]
+      parameters:
+        - in: query
+          name: hospitalId
+          required: true
+          schema: { type: string }
+        - in: query
+          name: q
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Medicine" }
+    post:
+      operationId: createMedicine
+      tags: [medicines]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateMedicineBody" }
+      responses:
+        "200":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Medicine" }
+
+  /health-records:
+    get:
+      operationId: listHealthRecords
+      tags: [records]
+      parameters:
+        - in: query
+          name: hospitalId
+          required: true
+          schema: { type: string }
+        - in: query
+          name: q
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/HealthRecord" }
+    post:
+      operationId: createHealthRecord
+      tags: [records]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateHealthRecordBody" }
+      responses:
+        "200":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HealthRecord" }
+
+  /appointments:
+    get:
+      operationId: listAppointments
+      tags: [appointments]
+      parameters:
+        - in: query
+          name: hospitalId
+          required: true
+          schema: { type: string }
+        - in: query
+          name: q
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Appointment" }
+    post:
+      operationId: createAppointment
+      tags: [appointments]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateAppointmentBody" }
+      responses:
+        "200":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Appointment" }
+
+  /emergency-info:
+    get:
+      operationId: listEmergencyInfo
+      tags: [emergency]
+      parameters:
+        - in: query
+          name: hospitalId
+          required: true
+          schema: { type: string }
+        - in: query
+          name: q
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/EmergencyInfo" }
+    post:
+      operationId: createEmergencyInfo
+      tags: [emergency]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateEmergencyInfoBody" }
+      responses:
+        "200":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EmergencyInfo" }
+
 components:
   schemas:
     HealthStatus:
       type: object
       properties:
-        status:
-          type: string
-      required:
-        - status
+        status: { type: string }
+      required: [status]
 
+    OkResponse:
+      type: object
+      properties:
+        ok: { type: boolean }
+      required: [ok]
+
+    Hospital:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        city: { type: string }
+        address: { type: string }
+      required: [id, name, city, address]
+
+    Role:
+      type: string
+      enum: [admin, doctor, nurse, patient]
+
+    User:
+      type: object
+      properties:
+        id: { type: string }
+        username: { type: string }
+        fullName: { type: string }
+        email: { type: string }
+        role: { $ref: "#/components/schemas/Role" }
+        hospitalIds:
+          type: array
+          items: { type: string }
+      required: [id, username, fullName, email, role, hospitalIds]
+
+    AuthResponse:
+      type: object
+      properties:
+        user: { $ref: "#/components/schemas/User" }
+        hospitals:
+          type: array
+          items: { $ref: "#/components/schemas/Hospital" }
+      required: [user, hospitals]
+
+    RegisterBody:
+      type: object
+      properties:
+        fullName: { type: string, minLength: 1 }
+        username: { type: string, minLength: 4 }
+        email: { type: string }
+        password: { type: string, minLength: 6 }
+        role: { $ref: "#/components/schemas/Role" }
+        hospitalId: { type: string }
+      required: [fullName, username, email, password, role, hospitalId]
+
+    LoginBody:
+      type: object
+      properties:
+        username: { type: string }
+        password: { type: string }
+        role: { $ref: "#/components/schemas/Role" }
+        hospitalId: { type: string }
+      required: [username, password, role, hospitalId]
+
+    Patient:
+      type: object
+      properties:
+        id: { type: string }
+        hospitalId: { type: string }
+        fullName: { type: string }
+        age: { type: integer }
+        gender: { type: string, enum: [Male, Female, Other] }
+        bloodGroup: { type: string }
+        contact: { type: string }
+        address: { type: string }
+        createdAt: { type: string }
+      required: [id, hospitalId, fullName, age, gender, bloodGroup, contact, address, createdAt]
+
+    CreatePatientBody:
+      type: object
+      properties:
+        id: { type: string }
+        hospitalId: { type: string }
+        fullName: { type: string }
+        age: { type: integer, minimum: 0 }
+        gender: { type: string, enum: [Male, Female, Other] }
+        bloodGroup: { type: string }
+        contact: { type: string }
+        address: { type: string }
+      required: [id, hospitalId, fullName, age, gender, bloodGroup, contact, address]
+
+    TimeOfDay:
+      type: string
+      enum: [morning, afternoon, evening, night]
+
+    MealRelation:
+      type: string
+      enum: [empty_stomach, before_meal, after_meal]
+
+    Medicine:
+      type: object
+      properties:
+        id: { type: string }
+        hospitalId: { type: string }
+        patientId: { type: string }
+        name: { type: string }
+        dosage: { type: string }
+        frequency: { type: string }
+        times:
+          type: array
+          items: { $ref: "#/components/schemas/TimeOfDay" }
+        meal: { $ref: "#/components/schemas/MealRelation" }
+        notes: { type: string }
+        createdAt: { type: string }
+      required: [id, hospitalId, patientId, name, dosage, frequency, times, meal, createdAt]
+
+    CreateMedicineBody:
+      type: object
+      properties:
+        hospitalId: { type: string }
+        patientId: { type: string }
+        name: { type: string }
+        dosage: { type: string }
+        frequency: { type: string }
+        times:
+          type: array
+          items: { $ref: "#/components/schemas/TimeOfDay" }
+          minItems: 1
+        meal: { $ref: "#/components/schemas/MealRelation" }
+        notes: { type: string }
+      required: [hospitalId, patientId, name, dosage, frequency, times, meal]
+
+    HealthRecord:
+      type: object
+      properties:
+        id: { type: string }
+        hospitalId: { type: string }
+        patientId: { type: string }
+        feedingDate: { type: string }
+        feedingTime: { type: string }
+        bp: { type: string }
+        sugar: { type: string }
+        pulse: { type: string }
+        temperature: { type: string }
+        oxygen: { type: string }
+        notes: { type: string }
+        createdAt: { type: string }
+      required: [id, hospitalId, patientId, feedingDate, feedingTime, bp, sugar, pulse, temperature, oxygen, createdAt]
+
+    CreateHealthRecordBody:
+      type: object
+      properties:
+        hospitalId: { type: string }
+        patientId: { type: string }
+        feedingDate: { type: string }
+        feedingTime: { type: string }
+        bp: { type: string }
+        sugar: { type: string }
+        pulse: { type: string }
+        temperature: { type: string }
+        oxygen: { type: string }
+        notes: { type: string }
+      required: [hospitalId, patientId, feedingDate, feedingTime, bp, sugar, pulse, temperature, oxygen]
+
+    Appointment:
+      type: object
+      properties:
+        id: { type: string }
+        hospitalId: { type: string }
+        patientId: { type: string }
+        doctorName: { type: string }
+        specialty: { type: string }
+        date: { type: string }
+        time: { type: string }
+        reason: { type: string }
+        createdAt: { type: string }
+      required: [id, hospitalId, patientId, doctorName, specialty, date, time, reason, createdAt]
+
+    CreateAppointmentBody:
+      type: object
+      properties:
+        hospitalId: { type: string }
+        patientId: { type: string }
+        doctorName: { type: string }
+        specialty: { type: string }
+        date: { type: string }
+        time: { type: string }
+        reason: { type: string }
+      required: [hospitalId, patientId, doctorName, specialty, date, time, reason]
+
+    EmergencyInfo:
+      type: object
+      properties:
+        id: { type: string }
+        hospitalId: { type: string }
+        patientId: { type: string }
+        contactName: { type: string }
+        relationship: { type: string }
+        contactNumber: { type: string }
+        allergies: { type: string }
+        chronicDiseases: { type: string }
+        createdAt: { type: string }
+      required: [id, hospitalId, patientId, contactName, relationship, contactNumber, createdAt]
+
+    CreateEmergencyInfoBody:
+      type: object
+      properties:
+        hospitalId: { type: string }
+        patientId: { type: string }
+        contactName: { type: string }
+        relationship: { type: string }
+        contactNumber: { type: string }
+        allergies: { type: string }
+        chronicDiseases: { type: string }
+      required: [hospitalId, patientId, contactName, relationship, contactNumber]
+
+    DashboardCounts:
+      type: object
+      properties:
+        patients: { type: integer }
+        medicines: { type: integer }
+        records: { type: integer }
+        appointments: { type: integer }
+        emergency: { type: integer }
+      required: [patients, medicines, records, appointments, emergency]
+
+    DashboardSummary:
+      type: object
+      properties:
+        hospital: { $ref: "#/components/schemas/Hospital" }
+        counts: { $ref: "#/components/schemas/DashboardCounts" }
+        patients:
+          type: array
+          items: { $ref: "#/components/schemas/Patient" }
+        medicines:
+          type: array
+          items: { $ref: "#/components/schemas/Medicine" }
+        records:
+          type: array
+          items: { $ref: "#/components/schemas/HealthRecord" }
+        appointments:
+          type: array
+          items: { $ref: "#/components/schemas/Appointment" }
+        emergency:
+          type: array
+          items: { $ref: "#/components/schemas/EmergencyInfo" }
+      required: [hospital, counts, patients, medicines, records, appointments, emergency]
