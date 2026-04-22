@@ -135,24 +135,36 @@ export default function Login() {
                       </FormItem>
                     )} />
                     
-                    {userHospitals.length > 0 && (
-                      <FormField control={loginForm.control} name="hospitalId" render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Select Hospital</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                              <SelectTrigger><SelectValue placeholder="Select a hospital" /></SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              {userHospitals.map(h => (
-                                <SelectItem key={h.id} value={h.id}>{h.name}</SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )} />
-                    )}
+                    <FormField control={loginForm.control} name="hospitalId" render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Select Hospital</FormLabel>
+                        <Select
+                          onValueChange={field.onChange}
+                          value={field.value}
+                          disabled={debouncedUsername.length === 0 || userHospitals.length === 0}
+                        >
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue
+                                placeholder={
+                                  debouncedUsername.length === 0
+                                    ? "Enter username first"
+                                    : userHospitals.length === 0
+                                    ? "No linked hospitals found"
+                                    : "Select a hospital"
+                                }
+                              />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {userHospitals.map(h => (
+                              <SelectItem key={h.id} value={h.id}>{h.name}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )} />
 
                     <FormField control={loginForm.control} name="password" render={({ field }) => (
                       <FormItem>
