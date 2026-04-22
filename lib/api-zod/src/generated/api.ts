@@ -49,6 +49,7 @@ export const RegisterResponse = zod.object({
     fullName: zod.string(),
     email: zod.string(),
     role: zod.enum(["admin", "doctor", "nurse", "patient"]),
+    patientId: zod.string().nullish(),
     hospitalIds: zod.array(zod.string()),
   }),
   hospitals: zod.array(
@@ -75,6 +76,7 @@ export const LoginResponse = zod.object({
     fullName: zod.string(),
     email: zod.string(),
     role: zod.enum(["admin", "doctor", "nurse", "patient"]),
+    patientId: zod.string().nullish(),
     hospitalIds: zod.array(zod.string()),
   }),
   hospitals: zod.array(
@@ -98,6 +100,7 @@ export const GetMeResponse = zod.object({
     fullName: zod.string(),
     email: zod.string(),
     role: zod.enum(["admin", "doctor", "nurse", "patient"]),
+    patientId: zod.string().nullish(),
     hospitalIds: zod.array(zod.string()),
   }),
   hospitals: zod.array(

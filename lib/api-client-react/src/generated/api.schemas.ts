@@ -35,6 +35,7 @@ export interface User {
   fullName: string;
   email: string;
   role: Role;
+  patientId?: string | null;
   hospitalIds: string[];
 }
 

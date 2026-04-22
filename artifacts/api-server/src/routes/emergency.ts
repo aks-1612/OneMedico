@@ -6,12 +6,19 @@ import {
   CreateEmergencyInfoBody,
 } from "@workspace/api-zod";
 import { randomUUID } from "crypto";
+import { requireSession } from "../lib/session.js";
 
 const router: IRouter = Router();
 
 router.get("/emergency-info", async (req, res) => {
+  const session = await requireSession(req, res);
+  if (!session) return;
   const params = ListEmergencyInfoQueryParams.parse(req.query);
   const conditions = [eq(emergencyInfo.hospitalId, params.hospitalId)];
+  if (session.role === "patient") {
+    if (!session.patientId) { res.json([]); return; }
+    conditions.push(eq(emergencyInfo.patientId, session.patientId));
+  }
   if (params.q) {
     conditions.push(ilike(emergencyInfo.patientId, `%${params.q}%`));
   }
@@ -31,7 +38,13 @@ router.get("/emergency-info", async (req, res) => {
 });
 
 router.post("/emergency-info", async (req, res) => {
+  const session = await requireSession(req, res);
+  if (!session) return;
   const body = CreateEmergencyInfoBody.parse(req.body);
+  if (session.role === "patient") {
+    if (!session.patientId) { res.status(403).json({ error: "Your account is not linked to a patient profile" }); return; }
+    body.patientId = session.patientId;
+  }
   const id = randomUUID();
   await db.insert(emergencyInfo).values({ id, ...body });
   const row = await db

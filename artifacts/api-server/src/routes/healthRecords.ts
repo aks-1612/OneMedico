@@ -6,12 +6,19 @@ import {
   CreateHealthRecordBody,
 } from "@workspace/api-zod";
 import { randomUUID } from "crypto";
+import { requireSession } from "../lib/session.js";
 
 const router: IRouter = Router();
 
 router.get("/health-records", async (req, res) => {
+  const session = await requireSession(req, res);
+  if (!session) return;
   const params = ListHealthRecordsQueryParams.parse(req.query);
   const conditions = [eq(healthRecords.hospitalId, params.hospitalId)];
+  if (session.role === "patient") {
+    if (!session.patientId) { res.json([]); return; }
+    conditions.push(eq(healthRecords.patientId, session.patientId));
+  }
   if (params.q) {
     conditions.push(ilike(healthRecords.patientId, `%${params.q}%`));
   }
@@ -30,7 +37,13 @@ router.get("/health-records", async (req, res) => {
 });
 
 router.post("/health-records", async (req, res) => {
+  const session = await requireSession(req, res);
+  if (!session) return;
   const body = CreateHealthRecordBody.parse(req.body);
+  if (session.role === "patient") {
+    if (!session.patientId) { res.status(403).json({ error: "Your account is not linked to a patient profile" }); return; }
+    body.patientId = session.patientId;
+  }
   const id = randomUUID();
   await db.insert(healthRecords).values({ id, ...body });
   const row = await db

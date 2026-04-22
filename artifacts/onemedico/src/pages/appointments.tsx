@@ -16,6 +16,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Search, Plus, Calendar, Activity } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { getErrorMessage } from "@/lib/error";
+import { PatientField } from "@/components/patient-field";
 
 const appointmentSchema = z.object({
   patientId: z.string().min(1, "Patient is required"),
@@ -98,20 +99,7 @@ export default function Appointments() {
             </DialogHeader>
             <Form {...form}>
               <form onSubmit={form.handleSubmit(d => createMutation.mutate({ data: { ...d, hospitalId: hospital?.id || "" } }))} className="space-y-4">
-                <FormField control={form.control} name="patientId" render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Patient</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl><SelectTrigger><SelectValue placeholder="Select patient" /></SelectTrigger></FormControl>
-                      <SelectContent>
-                        {patients.map(p => (
-                          <SelectItem key={p.id} value={p.id}>{p.fullName} ({p.id})</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )} />
+                <PatientField form={form} />
 
                 <div className="grid grid-cols-2 gap-4">
                   <FormField control={form.control} name="doctorName" render={({ field }) => (

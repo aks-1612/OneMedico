@@ -327,6 +327,7 @@ components:
         fullName: { type: string }
         email: { type: string }
         role: { $ref: "#/components/schemas/Role" }
+        patientId: { type: string, nullable: true }
         hospitalIds:
           type: array
           items: { type: string }

@@ -31,6 +31,7 @@ async function loadSessionUser(userId: string) {
       fullName: u[0]!.fullName,
       email: u[0]!.email,
       role: u[0]!.role as "admin" | "doctor" | "nurse" | "patient",
+      patientId: u[0]!.patientId ?? null,
       hospitalIds,
     },
     hospitals: hs,
