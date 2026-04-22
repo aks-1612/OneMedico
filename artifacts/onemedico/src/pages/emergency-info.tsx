@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Search, Plus, Phone, Activity, AlertTriangle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { getErrorMessage } from "@/lib/error";
 
 const emergencySchema = z.object({
   patientId: z.string().min(1, "Patient is required"),
@@ -50,7 +51,7 @@ export default function EmergencyInfo() {
         setIsOpen(false);
         form.reset();
       },
-      onError: () => toast({ variant: "destructive", title: "Failed to add info" })
+      onError: (err) => toast({ variant: "destructive", title: "Failed to add info", description: getErrorMessage(err) })
     }
   });
 

@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Search, Plus, Calendar, Activity } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { getErrorMessage } from "@/lib/error";
 
 const appointmentSchema = z.object({
   patientId: z.string().min(1, "Patient is required"),
@@ -59,7 +60,7 @@ export default function Appointments() {
         setIsOpen(false);
         form.reset();
       },
-      onError: () => toast({ variant: "destructive", title: "Failed to schedule appointment" })
+      onError: (err) => toast({ variant: "destructive", title: "Failed to schedule appointment", description: getErrorMessage(err) })
     }
   });
 

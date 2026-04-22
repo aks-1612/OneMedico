@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Search, Plus, Stethoscope, Activity, CheckCircle2, AlertTriangle, AlertCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { getErrorMessage } from "@/lib/error";
 
 const recordSchema = z.object({
   patientId: z.string().min(1, "Patient is required"),
@@ -80,7 +81,7 @@ export default function HealthRecords() {
         setIsOpen(false);
         form.reset();
       },
-      onError: () => toast({ variant: "destructive", title: "Failed to add record" })
+      onError: (err) => toast({ variant: "destructive", title: "Failed to add record", description: getErrorMessage(err) })
     }
   });
 

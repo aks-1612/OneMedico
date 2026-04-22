@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Search, Plus, Pill, Activity, Check } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { getErrorMessage } from "@/lib/error";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 const medicineSchema = z.object({
@@ -52,7 +53,7 @@ export default function Medicines() {
         setIsOpen(false);
         form.reset();
       },
-      onError: () => toast({ variant: "destructive", title: "Failed to add medicine" })
+      onError: (err) => toast({ variant: "destructive", title: "Failed to add medicine", description: getErrorMessage(err) })
     }
   });
 
