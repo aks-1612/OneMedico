@@ -2,6 +2,7 @@ import { useAuth } from "@/lib/auth-context";
 import { useLogout } from "@workspace/api-client-react";
 import { Link, useLocation } from "wouter";
 import { Activity, Pill, Users, Calendar, Phone, Stethoscope, LogOut, Trash2 } from "lucide-react";
+import { canAccess } from "@/lib/permissions";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -38,7 +39,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     setLocation("/login");
   };
 
-  const navItems = [
+  const allNavItems = [
     { href: "/dashboard", label: "Dashboard", icon: Activity },
     { href: "/patients", label: "Patients", icon: Users },
     { href: "/medicines", label: "Medicines", icon: Pill },
@@ -46,6 +47,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     { href: "/appointments", label: "Appointments", icon: Calendar },
     { href: "/emergency-info", label: "Emergency", icon: Phone },
   ];
+  const navItems = allNavItems.filter(item => canAccess(item.href, user.role));
 
   return (
     <div className="min-h-[100dvh] flex flex-col bg-background">
