@@ -125,7 +125,23 @@ export default function Medicines() {
                 </div>
 
                 <FormField control={form.control} name="frequency" render={({ field }) => (
-                  <FormItem><FormLabel>Frequency (e.g. Daily, Twice a week)</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                  <FormItem>
+                    <FormLabel>Frequency</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl><SelectTrigger><SelectValue placeholder="Select frequency" /></SelectTrigger></FormControl>
+                      <SelectContent>
+                        <SelectItem value="Once daily">Once daily</SelectItem>
+                        <SelectItem value="Twice daily">Twice daily</SelectItem>
+                        <SelectItem value="Thrice daily">Thrice daily</SelectItem>
+                        <SelectItem value="Four times daily">Four times daily</SelectItem>
+                        <SelectItem value="As needed">As needed</SelectItem>
+                        <SelectItem value="Once a week">Once a week</SelectItem>
+                        <SelectItem value="Twice a week">Twice a week</SelectItem>
+                        <SelectItem value="Once a month">Once a month</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
                 )} />
 
                 <FormField control={form.control} name="times" render={() => (
