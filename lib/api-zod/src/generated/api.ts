@@ -40,6 +40,8 @@ export const RegisterBody = zod.object({
   password: zod.string().min(registerBodyPasswordMin),
   role: zod.enum(["admin", "doctor", "nurse", "patient"]),
   hospitalId: zod.string(),
+  contact: zod.string().min(1),
+  address: zod.string().min(1),
 });
 
 export const RegisterResponse = zod.object({

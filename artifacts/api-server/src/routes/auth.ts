@@ -68,6 +68,8 @@ router.post("/auth/register", async (req, res) => {
     email: body.email,
     password: body.password,
     role: body.role,
+    contact: body.contact,
+    address: body.address,
   });
   await db.insert(userHospitals).values({ userId: id, hospitalId: body.hospitalId });
   res.cookie(SESSION_COOKIE, id, {

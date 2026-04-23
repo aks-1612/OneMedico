@@ -30,6 +30,8 @@ const registerSchema = z.object({
   password: z.string().min(6, "Password must be at least 6 characters"),
   role: z.enum(["admin", "doctor", "nurse", "patient"]),
   hospitalId: z.string().min(1, "Hospital is required"),
+  contact: z.string().min(1, "Contact number is required"),
+  address: z.string().min(1, "Address is required"),
 });
 
 export default function Login() {
@@ -63,7 +65,7 @@ export default function Login() {
 
   const registerForm = useForm<z.infer<typeof registerSchema>>({
     resolver: zodResolver(registerSchema),
-    defaultValues: { fullName: "", username: "", email: "", password: "", role: "admin", hospitalId: "" },
+    defaultValues: { fullName: "", username: "", email: "", password: "", role: "admin", hospitalId: "", contact: "", address: "" },
   });
 
   useEffect(() => {
@@ -257,6 +259,20 @@ export default function Login() {
                       <FormItem>
                         <FormLabel>Password</FormLabel>
                         <FormControl><Input type="password" {...field} /></FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )} />
+                    <FormField control={registerForm.control} name="contact" render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Contact Number</FormLabel>
+                        <FormControl><Input type="tel" placeholder="+91 90000 00000" {...field} /></FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )} />
+                    <FormField control={registerForm.control} name="address" render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Address</FormLabel>
+                        <FormControl><Input placeholder="Street, City, PIN" {...field} /></FormControl>
                         <FormMessage />
                       </FormItem>
                     )} />

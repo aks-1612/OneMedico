@@ -56,6 +56,10 @@ export interface RegisterBody {
   password: string;
   role: Role;
   hospitalId: string;
+  /** @minLength 1 */
+  contact: string;
+  /** @minLength 1 */
+  address: string;
 }
 
 export interface LoginBody {

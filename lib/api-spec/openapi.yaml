@@ -353,7 +353,9 @@ components:
         password: { type: string, minLength: 6 }
         role: { $ref: "#/components/schemas/Role" }
         hospitalId: { type: string }
-      required: [fullName, username, email, password, role, hospitalId]
+        contact: { type: string, minLength: 1 }
+        address: { type: string, minLength: 1 }
+      required: [fullName, username, email, password, role, hospitalId, contact, address]
 
     LoginBody:
       type: object
