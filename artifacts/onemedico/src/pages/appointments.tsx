@@ -27,17 +27,26 @@ const appointmentSchema = z.object({
   reason: z.string().min(1, "Reason is required"),
 }).superRefine((data, ctx) => {
   const selectedDate = new Date(`${data.date}T${data.time}`);
-  if (selectedDate < new Date()) {
+  if (selectedDate.getTime() < Date.now()) {
     ctx.addIssue({
       path: ["time"],
-      message: "Appointment cannot be in the past",
+      message: "Appointment date & time cannot be before the current date & time",
       code: "custom"
     });
   }
 });
 
+const SPECIALTIES = [
+  "Cardiology", "Dermatology", "Endocrinology", "ENT (Otolaryngology)",
+  "Gastroenterology", "General Medicine", "Gynecology", "Nephrology",
+  "Neurology", "Oncology", "Ophthalmology", "Orthopedics",
+  "Pediatrics", "Psychiatry", "Pulmonology", "Radiology",
+  "Urology", "Dentistry"
+];
+
 export default function Appointments() {
-  const { hospital } = useAuth();
+  const { hospital, user } = useAuth();
+  const isPatient = user?.role === "patient";
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
@@ -74,10 +83,13 @@ export default function Appointments() {
     },
   });
 
-  const filteredAppointments = appointments.filter(a => 
-    a.patientId.toLowerCase().includes(search.toLowerCase()) ||
-    a.doctorName.toLowerCase().includes(search.toLowerCase())
-  );
+  const filteredAppointments = appointments.filter(a => {
+    const q = search.toLowerCase();
+    if (isPatient) {
+      return a.date.toLowerCase().includes(q) || a.doctorName.toLowerCase().includes(q);
+    }
+    return a.patientId.toLowerCase().includes(q) || a.doctorName.toLowerCase().includes(q);
+  });
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
@@ -106,13 +118,24 @@ export default function Appointments() {
                     <FormItem><FormLabel>Doctor Name</FormLabel><FormControl><Input placeholder="Dr. Smith" {...field} /></FormControl><FormMessage /></FormItem>
                   )} />
                   <FormField control={form.control} name="specialty" render={({ field }) => (
-                    <FormItem><FormLabel>Specialty</FormLabel><FormControl><Input placeholder="Cardiology" {...field} /></FormControl><FormMessage /></FormItem>
+                    <FormItem>
+                      <FormLabel>Specialty</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl><SelectTrigger><SelectValue placeholder="Select specialty" /></SelectTrigger></FormControl>
+                        <SelectContent className="max-h-72">
+                          {SPECIALTIES.map(s => (
+                            <SelectItem key={s} value={s}>{s}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
                   )} />
                   <FormField control={form.control} name="date" render={({ field }) => (
                     <FormItem><FormLabel>Date</FormLabel><FormControl><Input type="date" min={today} {...field} /></FormControl><FormMessage /></FormItem>
                   )} />
                   <FormField control={form.control} name="time" render={({ field }) => (
-                    <FormItem><FormLabel>Time</FormLabel><FormControl><Input type="time" {...field} /></FormControl><FormMessage /></FormItem>
+                    <FormItem><FormLabel>Time</FormLabel><FormControl><Input type="time" min={form.watch("date") === today ? new Date().toTimeString().slice(0,5) : undefined} {...field} /></FormControl><FormMessage /></FormItem>
                   )} />
                 </div>
                 
@@ -137,7 +160,7 @@ export default function Appointments() {
             <Search className="w-4 h-4 text-muted-foreground" />
             <input 
               className="bg-transparent border-none outline-none text-sm w-full" 
-              placeholder="Search by Patient ID or Doctor..." 
+              placeholder={isPatient ? "Search by date or doctor..." : "Search by Patient ID or Doctor..."} 
               value={search}
               onChange={e => setSearch(e.target.value)}
             />

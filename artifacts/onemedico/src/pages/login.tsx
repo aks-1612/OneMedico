@@ -11,7 +11,8 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Activity, Stethoscope } from "lucide-react";
+import { Stethoscope } from "lucide-react";
+import logoUrl from "/logo.png";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -81,7 +82,11 @@ export default function Login() {
           setLocation("/dashboard");
         }
       },
-      onError: () => toast({ variant: "destructive", title: "Login failed" })
+      onError: () => toast({
+        variant: "destructive",
+        title: "Login failed",
+        description: "Incorrect credentials: username or password"
+      })
     }
   });
 
@@ -104,10 +109,9 @@ export default function Login() {
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/10 via-transparent to-transparent pointer-events-none" />
       
       <div className="w-full max-w-md z-10 relative">
-        <div className="flex justify-center mb-8">
-          <div className="bg-primary text-primary-foreground p-4 rounded-2xl shadow-xl shadow-primary/20 rotate-3 transition-transform hover:rotate-6">
-            <Activity className="w-10 h-10" />
-          </div>
+        <div className="flex flex-col items-center mb-6 gap-2">
+          <img src={logoUrl} alt="OneMedico" className="h-20 w-20 rounded-2xl shadow-xl object-cover" />
+          <h1 className="font-bold text-3xl tracking-tight" style={{ color: "#1AA9D6" }}>OneMedico</h1>
         </div>
 
         <Tabs defaultValue="login" className="w-full">

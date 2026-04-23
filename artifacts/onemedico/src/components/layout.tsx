@@ -1,7 +1,7 @@
 import { useAuth } from "@/lib/auth-context";
 import { useLogout } from "@workspace/api-client-react";
 import { Link, useLocation } from "wouter";
-import { Activity, Pill, Users, Calendar, Phone, Stethoscope, LogOut, Trash2 } from "lucide-react";
+import { Pill, Users, Calendar, Phone, Stethoscope, LogOut, Trash2, LayoutDashboard, Mail, MapPin, Building2 } from "lucide-react";
 import { canAccess } from "@/lib/permissions";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import logoUrl from "/logo.png";
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const { user, hospital, clearAuth } = useAuth();
@@ -29,18 +30,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   if (!user || !hospital) return null;
 
-  const handleLogout = () => {
-    logoutMutation.mutate();
-  };
-
-  const handleClearData = () => {
-    // If there was a clear mutation, we'd call it here
-    clearAuth();
-    setLocation("/login");
-  };
+  const handleLogout = () => logoutMutation.mutate();
+  const handleClearData = () => { clearAuth(); setLocation("/login"); };
 
   const allNavItems = [
-    { href: "/dashboard", label: "Dashboard", icon: Activity },
+    { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
     { href: "/patients", label: "Patients", icon: Users },
     { href: "/medicines", label: "Medicines", icon: Pill },
     { href: "/health-records", label: "Health Records", icon: Stethoscope },
@@ -53,19 +47,17 @@ export function Layout({ children }: { children: React.ReactNode }) {
     <div className="min-h-[100dvh] flex flex-col bg-background">
       <header className="sticky top-0 z-50 w-full border-b bg-card shadow-sm">
         <div className="container flex h-16 items-center justify-between px-4 sm:px-8 max-w-7xl mx-auto">
-          <div className="flex items-center gap-2">
-            <div className="bg-primary/10 p-2 rounded-lg">
-              <Activity className="h-6 w-6 text-primary" />
-            </div>
-            <span className="font-bold text-xl tracking-tight text-foreground">OneMedico</span>
+          <div className="flex items-center gap-3">
+            <img src={logoUrl} alt="OneMedico" className="h-10 w-10 rounded-lg object-cover shadow-sm" />
+            <span className="font-bold text-2xl tracking-tight" style={{ color: "#1AA9D6" }}>OneMedico</span>
           </div>
 
           <div className="flex items-center gap-4">
-            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-muted rounded-full">
-              <div className="w-2 h-2 rounded-full bg-green-500" />
-              <span className="text-sm font-medium">{hospital.name}</span>
-              <span className="text-xs text-muted-foreground ml-1">({hospital.id})</span>
-            </div>
+            <Badge variant="outline" className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full border-2" style={{ borderColor: "#1AA9D6", backgroundColor: "rgba(26,169,214,0.08)" }}>
+              <Building2 className="w-3.5 h-3.5" style={{ color: "#1AA9D6" }} />
+              <span className="text-sm font-semibold" style={{ color: "#0F7A9B" }}>{hospital.name}</span>
+              <span className="text-xs font-mono" style={{ color: "#1AA9D6" }}>({hospital.id})</span>
+            </Badge>
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -81,15 +73,28 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   </div>
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-56" align="end" forceMount>
+              <DropdownMenuContent className="w-72" align="end" forceMount>
                 <DropdownMenuLabel className="font-normal">
-                  <div className="flex flex-col space-y-1">
-                    <p className="text-sm font-medium leading-none">{user.fullName}</p>
-                    <p className="text-xs text-muted-foreground leading-none">
-                      {user.email}
-                    </p>
+                  <div className="flex flex-col space-y-2 py-1">
+                    <p className="text-base font-semibold leading-none">{user.fullName}</p>
+                    <p className="text-xs text-muted-foreground capitalize">{user.role} · @{user.username}</p>
                   </div>
                 </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <div className="px-2 py-2 space-y-2 text-sm">
+                  <div className="flex items-start gap-2">
+                    <Mail className="w-3.5 h-3.5 mt-0.5 text-muted-foreground shrink-0" />
+                    <span className="break-all">{user.email}</span>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <Phone className="w-3.5 h-3.5 mt-0.5 text-muted-foreground shrink-0" />
+                    <span>{user.contact || <span className="italic text-muted-foreground">Not provided</span>}</span>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <MapPin className="w-3.5 h-3.5 mt-0.5 text-muted-foreground shrink-0" />
+                    <span>{user.address || <span className="italic text-muted-foreground">Not provided</span>}</span>
+                  </div>
+                </div>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={handleClearData} className="text-destructive focus:text-destructive cursor-pointer">
                   <Trash2 className="mr-2 h-4 w-4" />

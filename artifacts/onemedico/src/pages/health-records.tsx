@@ -58,7 +58,8 @@ function getStatus(type: string, val: string) {
 }
 
 export default function HealthRecords() {
-  const { hospital } = useAuth();
+  const { hospital, user } = useAuth();
+  const isPatient = user?.role === "patient";
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
@@ -96,9 +97,11 @@ export default function HealthRecords() {
     },
   });
 
-  const filteredRecords = records.filter(r => 
-    r.patientId.toLowerCase().includes(search.toLowerCase())
-  );
+  const filteredRecords = records.filter(r => {
+    const q = search.toLowerCase();
+    if (isPatient) return r.feedingDate.toLowerCase().includes(q);
+    return r.patientId.toLowerCase().includes(q) || r.feedingDate.toLowerCase().includes(q);
+  });
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
@@ -169,7 +172,7 @@ export default function HealthRecords() {
             <Search className="w-4 h-4 text-muted-foreground" />
             <input 
               className="bg-transparent border-none outline-none text-sm w-full" 
-              placeholder="Search by Patient ID..." 
+              placeholder={isPatient ? "Search by date (YYYY-MM-DD)..." : "Search by Patient ID or Date..."} 
               value={search}
               onChange={e => setSearch(e.target.value)}
             />

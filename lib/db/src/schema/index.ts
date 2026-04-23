@@ -21,6 +21,8 @@ export const users = pgTable("users", {
   password: text("password").notNull(),
   role: text("role").notNull(),
   patientId: text("patient_id"),
+  contact: text("contact"),
+  address: text("address"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
 

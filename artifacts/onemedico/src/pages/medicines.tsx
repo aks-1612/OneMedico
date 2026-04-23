@@ -30,7 +30,8 @@ const medicineSchema = z.object({
 });
 
 export default function Medicines() {
-  const { hospital } = useAuth();
+  const { hospital, user } = useAuth();
+  const isPatient = user?.role === "patient";
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
@@ -63,10 +64,11 @@ export default function Medicines() {
     defaultValues: { patientId: "", name: "", dosage: "", frequency: "", times: [], meal: "after_meal", notes: "" },
   });
 
-  const filteredMedicines = medicines.filter(m => 
-    m.patientId.toLowerCase().includes(search.toLowerCase()) || 
-    m.name.toLowerCase().includes(search.toLowerCase())
-  );
+  const filteredMedicines = medicines.filter(m => {
+    const q = search.toLowerCase();
+    if (isPatient) return m.name.toLowerCase().includes(q);
+    return m.patientId.toLowerCase().includes(q) || m.name.toLowerCase().includes(q);
+  });
 
   const timeOptions = [
     { id: "morning", label: "Morning" },
@@ -210,7 +212,7 @@ export default function Medicines() {
             <Search className="w-4 h-4 text-muted-foreground" />
             <input 
               className="bg-transparent border-none outline-none text-sm w-full" 
-              placeholder="Search by Patient ID or Medicine..." 
+              placeholder={isPatient ? "Search by medicine name..." : "Search by Patient ID or Medicine..."} 
               value={search}
               onChange={e => setSearch(e.target.value)}
             />

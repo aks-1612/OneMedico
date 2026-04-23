@@ -328,6 +328,8 @@ components:
         email: { type: string }
         role: { $ref: "#/components/schemas/Role" }
         patientId: { type: string, nullable: true }
+        contact: { type: string, nullable: true }
+        address: { type: string, nullable: true }
         hospitalIds:
           type: array
           items: { type: string }
